@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+.venv/
+models/
+*.onnx
+*.bin
+*.mp4
+*.wav
+*.mp3
+.env
+
+# Private source notes, not for publication
+SOURCE-video-workflow.md

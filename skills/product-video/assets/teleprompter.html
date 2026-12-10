@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleprompter</title>
+<style>
+  body { margin: 0; background: #111; color: #f4f4f4; font: 18px/1.5 system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; }
+  header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; color: #aaa; }
+  h1 { font-size: 22px; margin: 24px 0 4px; }
+  #screen { color: #8ecbff; margin: 0 0 24px; }
+  #say { font-size: 40px; line-height: 1.45; white-space: pre-wrap; }
+  #timer { font: 600 56px/1 ui-monospace, monospace; margin: 24px 0; }
+  #timer.over { color: #ff7a6b; }
+  #next { color: #888; margin-top: 32px; }
+  button { font: inherit; padding: 6px 16px; border-radius: 6px; border: 1px solid #555; background: #222; color: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <label>Load segments (JSON) <input type="file" id="file" accept=".json,application/json"></label>
+    <span id="position"></span>
+  </header>
+  <h1 id="clip"></h1>
+  <p id="screen"></p>
+  <div id="say"></div>
+  <div id="timer"></div>
+  <button id="prev">← Previous</button>
+  <button id="play">Start (space)</button>
+  <button id="nextBtn">Next →</button>
+  <p id="next"></p>
+</main>
+<script>
+  let segments = [
+    { clip: "Sample 1", screen: "Load your own file with the button above", say: "Press space to start the countdown.", seconds: 10 },
+    { clip: "Sample 2", screen: "Arrow keys move between segments", say: "Press R to restart this segment.", seconds: 10 }
+  ];
+  let index = 0, left = 0, ticking = null, last = 0;
+  const el = id => document.getElementById(id);
+
+  function draw() {
+    el("timer").textContent = (left < 0 ? "+" : "") + Math.ceil(Math.abs(left)) + "s";
+    el("timer").classList.toggle("over", left < 0);
+    el("play").textContent = ticking ? "Pause (space)" : "Start (space)";
+  }
+  function stop() { clearInterval(ticking); ticking = null; }
+  function show(i) {
+    stop();
+    index = Math.max(0, Math.min(i, segments.length - 1));
+    const s = segments[index];
+    left = s.seconds;
+    el("clip").textContent = s.clip;
+    el("screen").textContent = "On screen: " + s.screen;
+    el("say").textContent = s.say;
+    el("position").textContent = (index + 1) + " of " + segments.length;
+    const n = segments[index + 1];
+    el("next").textContent = n ? "Next: " + n.clip : "Last segment";
+    draw();
+  }
+  function toggle() {
+    if (ticking) { stop(); }
+    else {
+      last = performance.now();
+      ticking = setInterval(() => {
+        const now = performance.now();
+        left -= (now - last) / 1000;
+        last = now;
+        draw();
+      }, 200);
+    }
+    draw();
+  }
+
+  el("play").onclick = toggle;
+  el("prev").onclick = () => show(index - 1);
+  el("nextBtn").onclick = () => show(index + 1);
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey) return;
+    if (e.code === "Space") { e.preventDefault(); toggle(); }
+    else if (e.key === "ArrowRight") show(index + 1);
+    else if (e.key === "ArrowLeft") show(index - 1);
+    else if (e.key.toLowerCase() === "r") show(index);
+  });
+  document.addEventListener("click", e => { if (e.target.tagName === "BUTTON") e.target.blur(); });
+  el("file").onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const ok = Array.isArray(data) && data.length &&
+        data.every(s => s && typeof s.say === "string" && Number(s.seconds) > 0);
+      if (!ok) throw new Error('expected a list of {"clip", "screen", "say", "seconds"}');
+      segments = data.map((s, i) => ({ clip: s.clip || "Segment " + (i + 1), screen: s.screen || "", say: s.say, seconds: Number(s.seconds) }));
+      show(0);
+    } catch (err) {
+      alert("Could not load that file: " + err.message);
+    }
+    e.target.blur();
+  };
+  show(0);
+</script>
+</body>
+</html>
