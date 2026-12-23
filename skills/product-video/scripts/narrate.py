@@ -13,8 +13,9 @@ Input is a JSON file:
       "scenes": [{"id": "problem", "say": "Narration...", "pad": 0.6}]
     }
 
-Writes <out>/<id>.wav for each scene and <out>/durations.json. A scene should
-last as long as its voice clip plus its pad.
+Writes <out>/<id>.wav for each scene, <out>/durations.json and
+<out>/captions.srt. A scene should last as long as its voice clip plus its pad.
+Captions show the text as written, not the "pronounce" spellings.
 
 Examples:
     uv run narrate.py scenes.json --models ./models --out audio
@@ -29,6 +30,7 @@ from pathlib import Path
 
 DEFAULT_VOICE = "af_heart"
 COMPARE_VOICES = ["af_heart", "am_michael", "am_fenrir", "bf_emma"]
+CAPTION_CHARS = 84  # about two subtitle lines
 MODEL = "kokoro-v1.0.onnx"
 VOICES = "voices-v1.0.bin"
 RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0"
@@ -63,6 +65,45 @@ def apply_pronunciation(text, table):
 
 def lang_for(voice):
     return "en-gb" if voice.startswith("b") else "en-us"
+
+
+def caption_chunks(text, limit=CAPTION_CHARS):
+    """Split narration into subtitle-sized pieces, preferring sentence ends."""
+    chunks = []
+    for sentence in re.split(r"(?<=[.!?])\s+", " ".join(text.split())):
+        line = ""
+        for word in sentence.split():
+            if line and len(line) + 1 + len(word) > limit:
+                chunks.append(line)
+                line = word
+            else:
+                line = f"{line} {word}".strip()
+        if line:
+            chunks.append(line)
+    return chunks
+
+
+def srt_time(seconds):
+    ms = round(seconds * 1000)
+    hours, ms = divmod(ms, 3_600_000)
+    minutes, ms = divmod(ms, 60_000)
+    secs, ms = divmod(ms, 1000)
+    return f"{hours:02d}:{minutes:02d}:{secs:02d},{ms:03d}"
+
+
+def build_srt(scenes):
+    """scenes: (start, voice_seconds, text). Time inside a scene is shared by text length."""
+    cues = []
+    for start, seconds, text in scenes:
+        chunks = caption_chunks(text)
+        total = sum(len(c) for c in chunks)
+        done = 0
+        for chunk in chunks:
+            begin = start + seconds * done / total
+            done += len(chunk)
+            end = start + seconds * done / total
+            cues.append(f"{len(cues) + 1}\n{srt_time(begin)} --> {srt_time(end)}\n{chunk}\n")
+    return "\n".join(cues)
 
 
 def load_script(path):
@@ -131,7 +172,7 @@ def main():
 
     voice = args.voice or data.get("voice", DEFAULT_VOICE)
     table = data.get("pronounce", {})
-    results, total = [], 0.0
+    results, spoken, total = [], [], 0.0
     for scene in data["scenes"]:
         path = out / f"{scene['id']}.wav"
         seconds = render(apply_pronunciation(scene["say"], table), voice, path)
@@ -139,12 +180,14 @@ def main():
         length = round(seconds + pad, 3)
         results.append({"id": scene["id"], "file": path.name, "voice_seconds": round(seconds, 3),
                         "pad": pad, "start": round(total, 3), "duration": length})
+        spoken.append((total, seconds, scene["say"]))
         total += length
         print(f"{scene['id']:20s} voice {seconds:6.2f}s  scene {length:6.2f}s")
 
     summary = {"voice": voice, "total_seconds": round(total, 3), "scenes": results}
     (out / "durations.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(f"total {int(total // 60)}:{total % 60:04.1f}  ->  {out / 'durations.json'}")
+    (out / "captions.srt").write_text(build_srt(spoken), encoding="utf-8")
+    print(f"total {int(total // 60)}:{total % 60:04.1f}  ->  {out / 'durations.json'}, {out / 'captions.srt'}")
 
 
 if __name__ == "__main__":

@@ -49,10 +49,10 @@ The scripts also work on their own:
 
 | Script | What it does |
 |---|---|
-| `narrate.py` | Turns a JSON script into narration clips and tells you how long each scene should be |
+| `narrate.py` | Turns a JSON script into narration clips and `.srt` captions, and tells you how long each scene should be |
 | `mix_music.sh` | Loops music under a video and ducks it while the voice speaks |
 | `slice_teaser.py` | Cuts a teaser out of the full render by scene ID |
-| `final_qa.sh` | Checks length, black frames and voice level, and makes a contact sheet |
+| `final_qa.sh` | Checks length, black frames, loudness and peaks, and makes a contact sheet |
 
 ## What's been tested
 

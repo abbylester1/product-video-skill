@@ -56,6 +56,7 @@ A demo is a set of claims. Check each one before producing, and again on the fin
 - [ ] Every figure presented as real comes from a real run, with evidence the viewer can check.
 - [ ] No claim you can't back up ("instant", "open source", "secure", a feature that doesn't exist).
 - [ ] Terminal output and app screens are real, not typed up or mocked to look real.
+- [ ] No keys, tokens, wallet addresses, personal data or home-folder paths on any frame.
 
 If something fails, change the script or the label. Don't drop the check to fit the time limit.
 

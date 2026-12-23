@@ -57,7 +57,7 @@ Write `scenes.json` (format in [script-template.md](script-template.md)), then:
 uv run "$SKILL_DIR/scripts/narrate.py" scenes.json --models models --out audio
 ```
 
-This writes one WAV per scene and `audio/durations.json` with each scene's `start` and `duration`. **A scene lasts as long as its voice clip plus its pad**, so animations are timed to the speech, never to guesses. Check the printed total against the length limit before building anything. Fix mispronounced words with `pronounce`.
+This writes one WAV per scene, `audio/durations.json` with each scene's `start` and `duration`, and `audio/captions.srt`. **A scene lasts as long as its voice clip plus its pad**, so animations are timed to the speech, never to guesses. Check the printed total against the length limit before building anything. Fix mispronounced words with `pronounce`.
 
 ## 3. Write a scene generator
 
@@ -129,6 +129,10 @@ ffmpeg -i final.mp4 -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:v copy -c:a a
 ```
 
 Do the same for the teaser, and run QA on the normalised files.
+
+## Captions
+
+Upload `audio/captions.srt` with the full video, where the platform accepts subtitle files. Its timings come from `durations.json`, so it matches the render only if scenes start where that file says. Lines within a scene are timed by text length, so play it through once. It doesn't match the teaser, whose timings differ.
 
 ## 7. Cut the teaser
 

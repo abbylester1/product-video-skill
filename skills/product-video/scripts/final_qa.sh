@@ -1,26 +1,24 @@
 #!/usr/bin/env bash
-# Final checks for a finished video: length, black frames, voice level, contact sheet.
+# Final checks for a finished video: length, black frames, loudness, peaks, contact sheet.
 #
-# Usage: final_qa.sh VIDEO [--min SECONDS] [--max SECONDS] [--voice-at START] [--sheet FILE.jpg]
+# Usage: final_qa.sh VIDEO [--min SECONDS] [--max SECONDS] [--sheet FILE.jpg]
 #   --min/--max  length limits (set them to the target's rules, e.g. 120 and 240)
-#   --voice-at   where to sample an 8 s window of speech (default: 20, or earlier for short clips)
 #   --sheet      contact sheet path (default: VIDEO name + -contact.jpg)
 #
 # Exits 1 if any check FAILs. WARN lines need a human look but do not fail.
 set -euo pipefail
 
 die() { echo "error: $*" >&2; exit 2; }
-usage="usage: $0 VIDEO [--min S] [--max S] [--voice-at S] [--sheet FILE.jpg]"
+usage="usage: $0 VIDEO [--min S] [--max S] [--sheet FILE.jpg]"
 
-video="" min="" max="" voice_at="" sheet=""
+video="" min="" max="" sheet=""
 while [ $# -gt 0 ]; do
   case $1 in
-    --min|--max|--voice-at|--sheet)
+    --min|--max|--sheet)
       [ $# -ge 2 ] || die "$1 needs a value"
       case $1 in
         --min) min=$2 ;;
         --max) max=$2 ;;
-        --voice-at) voice_at=$2 ;;
         --sheet) sheet=$2 ;;
       esac
       shift 2 ;;
@@ -33,7 +31,7 @@ done
 [ -f "$video" ] || die "no such file: $video"
 command -v ffmpeg >/dev/null || die "ffmpeg not found"
 command -v ffprobe >/dev/null || die "ffprobe not found"
-for n in "$min" "$max" "$voice_at"; do
+for n in "$min" "$max"; do
   [ -z "$n" ] || [[ $n =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "not a number: $n"
 done
 [ -n "$sheet" ] || sheet="${video%.*}-contact.jpg"
@@ -69,24 +67,31 @@ else
   pass "no black frames"
 fi
 
-# 3. Voice level
+# 3. Loudness and true peak, measured over the whole video
 has_audio=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$video")
 if [ -z "$has_audio" ]; then
   fail "no audio track"
 else
-  if [ -z "$voice_at" ]; then
-    voice_at=$(awk -v l="$length" 'BEGIN { s = l/4; if (s > 20) s = 20; printf "%.2f", s }')
-  fi
-  mean=$(ffmpeg -hide_banner -nostats -ss "$voice_at" -t 8 -i "$video" -vn -af volumedetect -f null - 2>&1 \
-    | sed -n 's/.*mean_volume: \(-*[0-9.]*\) dB.*/\1/p')
-  if [ -z "$mean" ]; then
-    fail "could not measure volume at ${voice_at}s"
-  elif less "$mean" -50; then
-    fail "audio at ${voice_at}s is nearly silent (mean ${mean} dB)"
-  elif less "$mean" -20 || less -16 "$mean"; then
-    warn "voice level at ${voice_at}s is ${mean} dB mean (aim for -20 to -16)"
+  stats=$(ffmpeg -hide_banner -nostats -i "$video" -vn -af ebur128=peak=true:framelog=verbose -f null - 2>&1) \
+    || die "ffmpeg could not decode the audio"
+  summary=$(printf '%s\n' "$stats" | sed -n '/Summary:/,$p')
+  loud=$(printf '%s\n' "$summary" | awk '$1 == "I:" { print $2 }')
+  peak=$(printf '%s\n' "$summary" | awk '$1 == "Peak:" { print $2 }')
+  if [ -z "$loud" ] || [ -z "$peak" ]; then
+    fail "could not measure loudness"
   else
-    pass "voice level at ${voice_at}s is ${mean} dB mean"
+    if less "$loud" -50; then
+      fail "audio is nearly silent (${loud} LUFS)"
+    elif less "$loud" -18 || less -14 "$loud"; then
+      warn "loudness is ${loud} LUFS (aim for about -16)"
+    else
+      pass "loudness is ${loud} LUFS"
+    fi
+    if [ "$peak" != "-inf" ] && less -1 "$peak"; then
+      warn "true peak is ${peak} dBFS (keep it at -1 or lower to avoid clipping)"
+    else
+      pass "true peak is ${peak} dBFS"
+    fi
   fi
 fi
 
@@ -99,5 +104,6 @@ else
   fail "could not write the contact sheet"
 fi
 
+echo "LOOK  privacy: no API keys, tokens, wallet addresses, personal data or home-folder paths on any frame (see qa.md)"
 echo "LOOK  watch it once with sound and check every claim against the honesty checklist"
 exit $failed
