@@ -1,0 +1,7 @@
+PASS  length 31.000000s is within limits
+PASS  no black frames
+PASS  loudness is -16.4 LUFS
+PASS  true peak is -1.5 dBFS
+LOOK  contact sheet: logs/contact.jpg (check for typos, clipped text, leftover URLs)
+LOOK  privacy: no API keys, tokens, wallet addresses, personal data or home-folder paths on any frame (see qa.md)
+LOOK  watch it once with sound and check every claim against the honesty checklist

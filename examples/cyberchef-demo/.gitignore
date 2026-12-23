@@ -1,0 +1,9 @@
+node_modules/
+audio/
+capture/
+.hyperframes/
+*.mp4
+*.jpg
+*.wav
+*.log
+index.html

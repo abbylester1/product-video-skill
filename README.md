@@ -9,6 +9,12 @@ It covers planning, the script, production and a final check, with two ways to p
 
 Both routes use the same **honesty checklist**: say aloud what's simulated, label illustrative numbers, show only real figures, and claim nothing you can't back up.
 
+## Sample
+
+[![Sample video made with this skill](docs/media/sample.gif)](docs/media/sample.mp4)
+
+A 28-second unofficial demo of [CyberChef](https://gchq.github.io/CyberChef/), made from a real screen recording. [Watch with sound](docs/media/sample.mp4) or see [its source](examples/cyberchef-demo). An [earlier sample](examples/sample-video) replays this skill's own terminal output.
+
 ## Install
 
 ```bash
@@ -58,7 +64,9 @@ The scripts also work on their own:
 
 On macOS (Apple Silicon) with ffmpeg 9: all four scripts, on short sample clips, and the teleprompter's controls.
 
-Not tested as part of this repo: a HyperFrames render (the teaser helper was run against a hand-written `index.html` in HyperFrames' format), Linux and Windows. The workflow pins HyperFrames 0.9.69, the version it was developed with; newer releases are untested.
+The [sample video](examples/sample-video) was rendered on the same machine with HyperFrames 0.9.69 and real Kokoro narration, and its teaser cut worked from that project's `index.html`.
+
+Not tested: Linux, Windows, the music mix on a full render, and newer HyperFrames releases. The workflow pins 0.9.69, the version it was developed with.
 
 ## Credits
 

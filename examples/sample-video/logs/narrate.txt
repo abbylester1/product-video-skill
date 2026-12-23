@@ -1,0 +1,7 @@
+reveal               voice   3.29s  scene   3.88s
+script               voice   3.95s  scene   4.55s
+voice                voice   5.27s  scene   5.87s
+check                voice   6.44s  scene   7.04s
+teaser               voice   3.67s  scene   4.27s
+end                  voice   3.78s  scene   5.38s
+total 0:31.0  ->  audio/durations.json, audio/captions.srt

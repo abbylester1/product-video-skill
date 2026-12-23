@@ -1,0 +1,12 @@
+{
+  "voice": "af_heart",
+  "scenes": [
+    { "id": "paste", "say": "Someone sends you this. What is it?", "pad": 1.6 },
+    { "id": "decode", "say": "In CyberChef, add one step to decode it.", "pad": 1.6 },
+    { "id": "unzip", "say": "Another to unzip it.", "pad": 2.2 },
+    { "id": "tidy", "say": "One more to tidy it up.", "pad": 2.0 },
+    { "id": "read", "say": "Now it reads like an order.", "pad": 1.8 },
+    { "id": "private", "say": "Your data is processed in your own browser.", "pad": 1.2 },
+    { "id": "end", "say": "CyberChef is free and open source. This is an unofficial demo.", "pad": 1.6 }
+  ]
+}

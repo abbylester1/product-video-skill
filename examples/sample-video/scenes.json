@@ -1,0 +1,11 @@
+{
+  "voice": "af_heart",
+  "scenes": [
+    { "id": "reveal", "say": "Make your product demo video from a script, with Claude Code." },
+    { "id": "script", "say": "You start with the words, and check every claim before anything is produced." },
+    { "id": "voice", "say": "One command turns the script into narration and captions, and times each scene to the voice." },
+    { "id": "check", "say": "Another checks the finished file: length, black frames, loudness and peaks, with a contact sheet to look over." },
+    { "id": "teaser", "say": "Then cut a teaser from the same render, just by naming the scenes." },
+    { "id": "end", "say": "These terminals were replays of real output. Now make your own.", "pad": 1.6 }
+  ]
+}

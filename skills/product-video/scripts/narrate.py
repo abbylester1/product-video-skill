@@ -68,18 +68,19 @@ def lang_for(voice):
 
 
 def caption_chunks(text, limit=CAPTION_CHARS):
-    """Split narration into subtitle-sized pieces, preferring sentence ends."""
+    """Split narration into subtitle-sized pieces of similar length, preferring punctuation."""
     chunks = []
-    for sentence in re.split(r"(?<=[.!?])\s+", " ".join(text.split())):
-        line = ""
-        for word in sentence.split():
-            if line and len(line) + 1 + len(word) > limit:
-                chunks.append(line)
-                line = word
-            else:
-                line = f"{line} {word}".strip()
-        if line:
-            chunks.append(line)
+    for rest in re.split(r"(?<=[.!?])\s+", " ".join(text.split())):
+        while len(rest) > limit:
+            target = len(rest) / -(-len(rest) // limit)
+            spaces = [i for i, c in enumerate(rest[:limit + 1]) if c == " "]
+            if not spaces:
+                break  # one very long word: leave it whole
+            cut = min(spaces, key=lambda i: abs(i - target) - (15 if rest[i - 1] in ",;:" else 0))
+            chunks.append(rest[:cut])
+            rest = rest[cut + 1:]
+        if rest:
+            chunks.append(rest)
     return chunks
 
 

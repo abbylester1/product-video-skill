@@ -11,3 +11,6 @@ models/
 
 # Private source notes, not for publication
 SOURCE-video-workflow.md
+
+# The sample video shown in the README
+!docs/media/sample.mp4
