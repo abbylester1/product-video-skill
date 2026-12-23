@@ -77,31 +77,10 @@ The Avinya Labs film was rendered on the same machine at 1080p. It builds only w
 
 Not tested: Linux, Windows, the music mix on a full render, and newer HyperFrames releases. The workflow pins 0.9.69, the version it was developed with.
 
-## Credits
-
-The cinematic engine is adapted from [cinematic-skill](https://github.com/Moh4696/cinematic-skill) by exploraX, MIT licensed ([what changed](skills/product-video/cinematic/NOTICE.md)).
-
-The Avinya Labs film is animated with [React](https://react.dev) and [Motion](https://motion.dev). Its music is "Hopeful Ambient Background" by AKTASOK and its effects are also from [Pixabay](https://pixabay.com); the audio files are not in this repo. The Avinya Labs name and logo belong to Avinya Labs and are not covered by this repo's licence.
-
-The skill also calls these tools without including their code. Each has its own licence.
-
-- [HyperFrames](https://github.com/heygen-com/hyperframes) by HeyGen: HTML to video
-- [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) text-to-speech model, through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)
-- [espeak-ng](https://github.com/espeak-ng/espeak-ng): phonemes for Kokoro
-- [FFmpeg](https://ffmpeg.org): cutting, mixing and checks
-- [uv](https://github.com/astral-sh/uv): runs the Python script with its dependencies
-- [GSAP](https://gsap.com): animation inside HyperFrames scenes
-
-Stock footage and music files aren't included. If you use a source such as [Pixabay](https://pixabay.com), check the licence of each file.
-
-## Alternatives
-
-For templates, cloud voices, captions or vertical cuts, look at [Digital Samba's video toolkit](https://github.com/digitalsamba/claude-code-video-toolkit). If you'd rather write videos in React, look at [Remotion](https://www.remotion.dev) (check its licence). More in [docs/prior-art.md](docs/prior-art.md).
-
 ## AI disclosure
 
 This skill, its scripts and its documentation were written with AI assistance (Claude), based on a workflow used to make real demo videos.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The cinematic engine has [its own MIT licence](skills/product-video/cinematic/LICENSE). The Avinya Labs name and logo belong to Avinya Labs and are not covered by either.
