@@ -1,0 +1,114 @@
+{
+ "title": "Avinya Labs",
+ "takes": [
+  {
+   "take": "T01_problem",
+   "lines": [
+    {
+     "id": 1,
+     "text": "Your team still reads documents by hand.",
+     "spoken": "Your team still reads documents by hand.",
+     "hero": "stack of documents",
+     "typed": "By hand."
+    },
+    {
+     "id": 2,
+     "text": "Then types the same details into system after system.",
+     "spoken": "Then types the same details into system after system.",
+     "hero": "one field jumping across three cards",
+     "typed": ""
+    },
+    {
+     "id": 3,
+     "text": "And checks every line, to catch the few mistakes.",
+     "spoken": "And checks every line, to catch the few mistakes.",
+     "hero": "rows of ticks, one flagged",
+     "typed": ""
+    }
+   ]
+  },
+  {
+   "take": "T02_reveal",
+   "lines": [
+    {
+     "id": 4,
+     "text": "AI reads. AI checks. You decide. That's what we build at Avinya Labs.",
+     "spoken": "A I reads. A I checks. You decide. That's what we build at Avinya Labs.",
+     "hero": "logo, pile narrows to one",
+     "typed": "Avinya Labs"
+    }
+   ]
+  },
+  {
+   "take": "T03_proof",
+   "lines": [
+    {
+     "id": 5,
+     "text": "One document platform cut manual review by more than 80%.",
+     "spoken": "One document platform cut manual review by more than eighty percent.",
+     "hero": "counter",
+     "typed": ">80%"
+    },
+    {
+     "id": 6,
+     "text": "An insurance broker now processes work about 2.5 times faster.",
+     "spoken": "An insurance broker now processes work about two and a half times faster.",
+     "hero": "counter",
+     "typed": "~2.5x"
+    },
+    {
+     "id": 7,
+     "text": "In legal research, review got about 50% faster, with citations you can trace.",
+     "spoken": "In legal research, review got about fifty percent faster, with citations you can trace.",
+     "hero": "counter and source line",
+     "typed": "~50%"
+    },
+    {
+     "id": 8,
+     "text": "On our agent platform, nothing high-stakes happens without a person's approval.",
+     "spoken": "On our agent platform, nothing high stakes happens without a person's approval.",
+     "hero": "approval card",
+     "typed": "Approve"
+    },
+    {
+     "id": 9,
+     "text": "We build Web3 too. A real-world asset tokenization platform, built in two months.",
+     "spoken": "We build web three too. A real world asset tokenization platform, built in two months.",
+     "hero": "RWA screen and number",
+     "typed": "2 months"
+    },
+    {
+     "id": 10,
+     "text": "A focused first version takes 4 to 12 weeks.",
+     "spoken": "A focused first version takes four to twelve weeks.",
+     "hero": "timeline",
+     "typed": "4–12 weeks"
+    }
+   ]
+  },
+  {
+   "take": "T04_close",
+   "lines": [
+    {
+     "id": 11,
+     "text": "Tell us what's slowing your team down.",
+     "spoken": "Tell us what's slowing your team down.",
+     "hero": "pull back to the whole board",
+     "typed": ""
+    },
+    {
+     "id": 12,
+     "text": "Book a call at avinyalabs.co.",
+     "spoken": "Book a call at Avinya Labs dot co.",
+     "hero": "end card",
+     "typed": "avinyalabs.co"
+    }
+   ]
+  }
+ ],
+ "fact_notes": [
+  "Lines 5-7, 10: published on avinyalabs.co (homepage and case studies), checked 2026-12-23.",
+  "Line 8: agent platform case study, human approval before high-stakes actions.",
+  "Line 9: two months is from the company owner on 2026-12-23; the website gives no duration."
+ ]
+}

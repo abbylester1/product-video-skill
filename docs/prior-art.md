@@ -36,4 +36,4 @@ Be precise here: most of the mechanics already exist somewhere.
 4. **Mention Remotion** as the React alternative and note its licence. Don't copy from `remotion-dev/skills`, which has no licence file.
 5. Revideo, Motion Canvas and MoviePy need no dependency or credit: this workflow uses none of them.
 
-**Licence for this repo: MIT.** Nothing is vendored from the projects above, so nothing forces another licence. The tools it calls keep their own (HyperFrames Apache-2.0; ffmpeg, espeak-ng and the Kokoro model have their own terms, which the README should link).
+**Licence for this repo: MIT.** Nothing is vendored from the projects above. Added 2026-12-23: the cinematic route vendors the engine from [Moh4696/cinematic-skill](https://github.com/Moh4696/cinematic-skill) (MIT), with its licence in `skills/product-video/cinematic/`. The tools it calls keep their own (HyperFrames Apache-2.0; ffmpeg, espeak-ng and the Kokoro model have their own terms, which the README should link).

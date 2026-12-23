@@ -1,0 +1,8 @@
+audio/
+assets/
+out/
+__pycache__/
+fonts/
+ui/node_modules/
+ui/bundle-film.js
+ui/film.html

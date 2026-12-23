@@ -1,0 +1,79 @@
+1
+00:00:00,900 --> 00:00:03,339
+Your team still reads documents by hand.
+
+2
+00:00:03,539 --> 00:00:06,861
+Then types the same details into system after system.
+
+3
+00:00:07,061 --> 00:00:08,278
+And checks every line,
+
+4
+00:00:08,278 --> 00:00:09,947
+to catch the few mistakes.
+
+5
+00:00:10,697 --> 00:00:11,941
+AI reads. AI checks.
+
+6
+00:00:11,941 --> 00:00:15,261
+You decide. That's what we build at Avinya Labs.
+
+7
+00:00:16,011 --> 00:00:19,462
+One document platform cut manual review by more than
+
+8
+00:00:19,462 --> 00:00:20,496
+80%.
+
+9
+00:00:20,696 --> 00:00:24,578
+An insurance broker now processes work about 2.5 times
+
+10
+00:00:24,578 --> 00:00:25,268
+faster.
+
+11
+00:00:25,468 --> 00:00:28,905
+In legal research, review got about 50% faster,
+
+12
+00:00:28,905 --> 00:00:30,988
+with citations you can trace.
+
+13
+00:00:31,188 --> 00:00:32,391
+On our agent platform,
+
+14
+00:00:32,391 --> 00:00:35,783
+nothing high-stakes happens without a person's approval.
+
+15
+00:00:35,983 --> 00:00:37,386
+We build Web3 too.
+
+16
+00:00:37,386 --> 00:00:40,275
+A real-world asset tokenization platform,
+
+17
+00:00:40,275 --> 00:00:41,845
+built in two months.
+
+18
+00:00:42,045 --> 00:00:45,029
+A focused first version takes 4 to 12 weeks.
+
+19
+00:00:45,779 --> 00:00:47,742
+Tell us what's slowing your team down.
+
+20
+00:00:47,942 --> 00:00:50,138
+Book a call at avinyalabs.co.

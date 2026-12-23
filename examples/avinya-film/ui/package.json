@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "components": "node components.mjs",
+    "film": "node film.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
