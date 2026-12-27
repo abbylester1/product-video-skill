@@ -1,0 +1,20 @@
+{
+  "brand": { "name": "Product", "logo": "../brand/icon.svg", "note": "Recorded on a test network. No real money moves." },
+  "speakers": {
+    "a": { "label": "First name", "tile": "a_tile.raw", "audio": "a.wav", "trim_pauses": true },
+    "b": { "label": "First name", "tile": "b_tile.raw", "audio": "b.wav" }
+  },
+  "loops": { "a": [37.2, 40.3], "b": [92.4, 93.2] },
+  "screens": { "dir": "screens", "css_width": { "default": 960, "home": 1280 } },
+  "segments": [ ["a", 4.0, 15.3], ["b", 19.0, 26.3], ["b", 30.0, 37.3] ],
+  "captions": {
+    "a": [ [4.1, 9.8, "Agents are starting to pay their own bills."] ],
+    "b": [ [19.0, 22.5, "I signed in with my email."], [30.0, 34.9, "500 at a time, 1,000 a day."] ]
+  },
+  "terminal": { "c1": ["node agent.mjs vendor 300", null], "o1": ["node agent.mjs vendor 300", "Paid 300"] },
+  "events": {
+    "0": [ ["scr", 4.0, "home", "full"], ["cam", 6.5, ["box", [480, 90, 640, 560]], 8.0] ],
+    "1": [ ["scr", 19.0, "overview", "full"], ["cam", 22.2, ["fit", ["stats"], 36, 720], 1.0] ],
+    "2": [ ["cam", 30.0, "full", 0.6], ["click", 30.9, "tab:Rules"], ["scr", 30.95, "rules", "full"], ["term", 33.0, "c1"], ["term", 34.5, "o1"] ]
+  }
+}
