@@ -1,5 +1,9 @@
 {
   "brand": { "name": "Product", "logo": "../brand/icon.svg", "note": "Recorded on a test network. No real money moves." },
+  "opening": {
+    "headline": ["First half of the headline,", "second half in grey"], "line": "One sentence on what it does.",
+    "figures_label": "What these figures are, and the year", "figures": [ ["$000,000", "what happened"], ["$00,000", "what happened"] ]
+  },
   "speakers": {
     "a": { "label": "First name", "tile": "a_tile.raw", "audio": "a.wav", "trim_pauses": true },
     "b": { "label": "First name", "tile": "b_tile.raw", "audio": "b.wav" }

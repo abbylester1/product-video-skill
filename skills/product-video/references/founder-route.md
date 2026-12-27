@@ -39,6 +39,25 @@ Layout, 2560×1440: screen panel on the left (2000×1125), two portrait tiles on
    ```
 7. **Final QA** as in [qa.md](qa.md).
 
+## Opening, music and a faster render
+
+- Render the full film in parallel sections. The picture is the same as a single run.
+  ```bash
+  ${CLAUDE_SKILL_DIR}/founder/render_all.sh edit.json film.mp4 4
+  ```
+- **Opening:** five seconds, full screen, from `brand` and `opening` in the edit file. Keep it calm: headline, one line, three figures at most. Label the figures and be able to source each one.
+  ```bash
+  python3 ${CLAUDE_SKILL_DIR}/founder/opening.py edit.json opening.mp4
+  ```
+- **Music:** a synthesised pad, so there is nothing to license. Any other track needs its licence checked.
+  ```bash
+  python3 ${CLAUDE_SKILL_DIR}/founder/music.py music.wav
+  ```
+- **Join:** the bed sits about 16 dB under the voices. You get one file with music and one without. Send the user the music alone first: they have to judge it by ear.
+  ```bash
+  ${CLAUDE_SKILL_DIR}/founder/finish.sh opening.mp4 film.mp4 music.wav final
+  ```
+
 ## What the renderer does for you
 
 - The listener keeps moving: their silent stretch plays forward and back, eased at both ends.
@@ -48,10 +67,12 @@ Layout, 2560×1440: screen panel on the left (2000×1125), two portrait tiles on
 
 ## Optional: a speaker who read from the screen
 
-`founder/gaze.py` lifts the head and eyes toward the camera with [LivePortrait](https://github.com/KlingAIResearch/LivePortrait). Test five seconds and look at every tenth frame before running a whole take; a retake with the script under the lens looks better.
+`founder/gaze.py` lifts the head and eyes toward the camera with [LivePortrait](https://github.com/KlingAIResearch/LivePortrait). A retake with the script under the lens looks better.
 
-- It runs at about one frame a second on an Apple laptop.
+- It runs at about one frame a second on an Apple laptop. Pass only the frame ranges the film uses; repeated webcam frames are reused.
+- The lift follows the gaze: full while the speaker reads, none when they already look at the camera. A fixed lift pushes their eyes to the ceiling.
 - Eye opening is capped and smoothed, or the eyes pop wide on some frames. Blinks are left alone.
+- Before the full run, test about 14 frames spread over the whole take, including ones where the speaker looks up. Five seconds from one place will miss this.
 - LivePortrait's code is MIT. The InsightFace detection models it downloads are for non-commercial research only. Tell the user before using the result in anything commercial.
 
 ## Honesty
