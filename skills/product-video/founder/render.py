@@ -1,8 +1,9 @@
 # Founder demo build, 2560x1440: a screen panel with a moving view and a drawn cursor, two live speaker tiles, captions.
-# usage: render.py <edit.json> <out.mp4> [seconds]   (run inside the project folder; see references/founder-route.md)
+# usage: render.py <edit.json> <out.mp4> [seconds | k/n]   k/n renders one section, picture only; 0/0 makes the audio and stops (see render_all.sh)
+#   (run inside the project folder; see references/founder-route.md)
 import sys, os, re, json, math, subprocess, numpy as np
 from PIL import Image, ImageDraw
-E=json.load(open(sys.argv[1])); OUT=sys.argv[2]; LIMIT=float(sys.argv[3]) if len(sys.argv)>3 else None
+E=json.load(open(sys.argv[1])); OUT=sys.argv[2]; A3=sys.argv[3] if len(sys.argv)>3 else ''; PART=[int(x) for x in A3.split('/')] if '/' in A3 else None; LIMIT=float(A3) if A3 and not PART else None
 SP=E["speakers"]; WHO=list(SP); SEG=[tuple(x) for x in E["segments"]]; CAP=E["captions"]; LOOP=E["loops"]; SCR=E["screens"]
 EV={int(k):[tuple(tuple(y) if isinstance(y,list) and y and y[0] in ("fit","box") else y for y in e) for e in v] for k,v in E["events"].items()}
 W,H,FPS=2560,1440,30; PX,PY,PW,PH=52,152,2000,1125; TX,TW,TH=2080,428,550; TY={WHO[0]:152,WHO[1]:727}; BG=np.array([0xF6,0xF9,0xF8],np.float32)
@@ -41,15 +42,18 @@ def remap(s,t):   # a time in the speaker's recording -> time in the film
         if t<y: return acc+(t-x)
         acc+=y-x
     return acc
-# ---- audio
-parts=[]
-for s in segs:
-    src=SP[s["who"]]["audio"]; inp=[]; f=[]
-    for i,(x,y) in enumerate(s["ps"]):
-        inp+=["-ss",f"{x:.3f}","-t",f"{y-x:.3f}","-i",src]; f.append(f"[{i}:a]afade=t=in:d=0.03,afade=t=out:st={max(0,y-x-0.04):.3f}:d=0.04[a{i}]")
-    f.append("".join(f"[a{i}]" for i in range(len(s["ps"])))+f"concat=n={len(s['ps'])}:v=0:a=1[a]"); p=f"au{s['n']:02d}.wav"; parts.append(p)
-    run(["ffmpeg","-v","error","-y",*inp,"-filter_complex",";".join(f),"-map","[a]","-ar","48000","-ac","2",p])
-open("aulist.txt","w").write("".join(f"file '{p}'\n" for p in parts)); run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i","aulist.txt","-af",f"afade=t=in:d=0.2,afade=t=out:st={TOTAL-0.5:.3f}:d=0.5","audio.wav"])
+if not PART or PART==[0,0]:
+    # ---- audio
+    parts=[]
+    for s in segs:
+        src=SP[s["who"]]["audio"]; inp=[]; f=[]
+        for i,(x,y) in enumerate(s["ps"]):
+            inp+=["-ss",f"{x:.3f}","-t",f"{y-x:.3f}","-i",src]; f.append(f"[{i}:a]afade=t=in:d=0.03,afade=t=out:st={max(0,y-x-0.04):.3f}:d=0.04[a{i}]")
+        f.append("".join(f"[a{i}]" for i in range(len(s["ps"])))+f"concat=n={len(s['ps'])}:v=0:a=1[a]"); p=f"au{s['n']:02d}.wav"; parts.append(p)
+        run(["ffmpeg","-v","error","-y",*inp,"-filter_complex",";".join(f),"-map","[a]","-ar","48000","-ac","2",p])
+    open("aulist.txt","w").write("".join(f"file '{p}'\n" for p in parts)); run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i","aulist.txt","-af",f"afade=t=in:d=0.2,afade=t=out:st={TOTAL-0.5:.3f}:d=0.5","audio.wav"])
+if PART==[0,0]: print('audio ok',round(TOTAL,2)); sys.exit()
+N0,N1=(0,NF) if not PART else (NF*PART[0]//PART[1],NF*(PART[0]+1)//PART[1])
 # ---- tiles
 RAW={w:np.memmap(SP[w]["tile"],np.uint8,"r").reshape(-1,TH,TW,3) for w in WHO}
 def fr(who,t):
@@ -93,7 +97,7 @@ ease=lambda u: 0.5-0.5*math.cos(math.pi*min(max(u,0),1))
 def view(key,c):
     s=IM[key].width/PW_[key]; return np.asarray(IM[key].resize((PW,PH),Image.LANCZOS,box=(c[0]*s,c[1]*s,(c[0]+c[2])*s,(c[1]+c[3])*s)),np.float32)
 TERMIM={k:np.asarray(Image.open(f"layers/term-{k}.png").convert("RGBA"),np.float32) for k in E.get("terminal",{})}
-def arrow(sz=46):
+def arrow(sz=76):
     im=Image.new("RGBA",(sz*2,sz*2),(0,0,0,0)); d=ImageDraw.Draw(im); P=[(0,0),(0,1.0),(0.26,0.76),(0.44,1.16),(0.60,1.09),(0.42,0.70),(0.74,0.70)]
     d.polygon([(8+x*sz*1.1,8+y*sz*1.1) for x,y in P],fill=(11,23,25,255),outline=(255,255,255,255),width=5); return im.resize((sz,sz),Image.LANCZOS)
 ARROW=arrow()
@@ -112,9 +116,9 @@ def capim(i):
     return CAPIM[i]
 def over(dst,src,op=1.0):   # dst float rgb region, src float rgba
     a=src[...,3:]/255*op; dst*= (1-a); dst+=src[...,:3]*a
-enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i","audio.wav","-c:v","libx264","-crf","17","-preset","medium","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",OUT],stdin=subprocess.PIPE)
+enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-",*([] if PART else ["-i","audio.wav"]),"-c:v","libx264","-crf","17","-preset","medium","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",OUT],stdin=subprocess.PIPE)
 key=None; c0=c1=None; cT=0; cD=1; prev=None; xfT=-9; term=None; termT=-9; oldterm=None; ei=0; cache=(None,None); curpos=(700.0,420.0); log=[]
-for n in range(NF):
+for n in range(N1):
     T=n/FPS
     def camnow(): 
         u=ease((T-cT)/cD) if cD>0 else 1; return tuple(a+(b-a)*u for a,b in zip(c0,c1))
@@ -125,6 +129,7 @@ for n in range(NF):
             key=e[2]; c0=c1=cam(key,e[3]); cT=e[0]; cD=0
         elif e[1]=="cam": c0=camnow(); c1=cam(key,e[2]); cT=e[0]; cD=e[3]
         elif e[1]=="term": oldterm=term; term=e[2]; termT=e[0]
+    if n<N0: continue
     c=camnow(); sig=(key,tuple(round(v,2) for v in c))
     if cache[0]==sig: P=cache[1].copy()
     else: P=view(key,c); cache=(sig,P.copy())
@@ -140,7 +145,7 @@ for n in range(NF):
                     r=int(14+70*(T-ct)/0.45); L=Image.new("RGBA",(2*r+8,2*r+8),(0,0,0,0)); ImageDraw.Draw(L).ellipse((4,4,2*r+4,2*r+4),outline=(11,112,117,int(220*(1-(T-ct)/0.45))),width=6)
                     x0,y0=int(X)-r-4,int(Y)-r-4; x1,y1=max(x0,0),max(y0,0); x2,y2=min(x0+L.width,PW),min(y0+L.height,PH)
                     if x2>x1 and y2>y1: over(P[y1:y2,x1:x2],np.asarray(L,np.float32)[y1-y0:y2-y0,x1-x0:x2-x0])
-                A=np.asarray(ARROW,np.float32); over(P[int(Y):int(Y)+A.shape[0],int(X):int(X)+A.shape[1]],A,op)
+                A=np.asarray(ARROW,np.float32)[:PH-int(Y),:PW-int(X)]; over(P[int(Y):int(Y)+A.shape[0],int(X):int(X)+A.shape[1]],A,op)
     for k_,t_,fade in ((term,termT,True),(oldterm,termT,False)):
         if k_ is None: continue
         u=min(1,(T-t_)/0.2); op=u if fade else (1-u if term is None else 0)
@@ -160,4 +165,4 @@ for n in range(NF):
     if g<1: F=F*g+BG*(1-g)
     enc.stdin.write(np.clip(F,0,255).astype(np.uint8).tobytes())
     if n%300==0: print("frame",n,"/",NF,flush=True)
-enc.stdin.close(); enc.wait(); json.dump({"total":TOTAL,"segs":[(s["n"],s["who"],round(s["T0"],2),round(s["T1"],2)) for s in segs],"events":[(round(e[0],2),e[1],str(e[2])) for e in ev],"caps":[(round(a,2),round(b,2),caps[i]) for a,b,i in capev]},open("timeline.json","w"),indent=0); print("done",OUT,round(TOTAL,1))
+enc.stdin.close(); enc.wait(); json.dump({"total":TOTAL,"segs":[(s["n"],s["who"],round(s["T0"],2),round(s["T1"],2)) for s in segs],"events":[(round(e[0],2),e[1],str(e[2])) for e in ev],"caps":[(round(a,2),round(b,2),caps[i]) for a,b,i in capev]},open("timeline.json" if not PART or PART[0]==0 else os.devnull,"w"),indent=0); print("done",OUT,round(TOTAL,1))
