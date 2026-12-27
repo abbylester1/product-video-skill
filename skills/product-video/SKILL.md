@@ -36,6 +36,7 @@ A yes covers one stop. If a later change alters the words or the look, go back t
    - **Generated:** HTML scenes rendered with HyperFrames, Kokoro narration. Easier to revise. See [references/generated-route.md](references/generated-route.md).
    - **Cinematic:** one camera over a designed board, drawn in Python. For company, launch and explainer films. See [references/cinematic-route.md](references/cinematic-route.md).
    - **Website look:** the company website's own components and style, animated in React. See [references/web-route.md](references/web-route.md).
+   - **Founders on camera:** two people who each recorded alone, placed beside the real product screen. See [references/founder-route.md](references/founder-route.md).
 
    Show stills (**Stop 3**), then a draft (**Stop 4**).
 
